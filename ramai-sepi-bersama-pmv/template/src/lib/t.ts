@@ -1,0 +1,14 @@
+import { useCurrentFrame } from "remotion";
+export const FPS = 30;
+export const W = 768;
+export const H = 576;
+export const DURATION = 1198;
+export const useT = () => useCurrentFrame() / FPS;
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const prog = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+export const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
+export const eo = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
+export const ei = (x: number) => Math.pow(clamp(x), 3);
+export const eio = (x: number) => { const c = clamp(x); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2; };
+export const eback = (x: number) => { const c = clamp(x); const s = 1.70158; return 1 + (s + 1) * Math.pow(c - 1, 3) + s * Math.pow(c - 1, 2); };
+export const rnd = (seed: number) => { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
