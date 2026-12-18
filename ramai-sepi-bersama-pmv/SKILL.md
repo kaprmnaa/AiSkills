@@ -1,16 +1,17 @@
 ---
 name: ramai-sepi-bersama-pmv
 description: >-
-  Membuat video PMV perpisahan kelas 39,9 detik (768x576, 30fps, 1198 frame) bergaya "UI montage"
-  (Instagram Story, Finder, Google Maps, Pinterest, photobooth, credits) dengan Remotion, sinkron dengan lagu
-  "Ramai Sepi Bersama" - Hindia. Gunakan saat user memanggil /ramai-sepi-bersama-pmv dengan
-  instagram, namakelas, dan tahun, beserta folder foto kelas (opsional: klip video pendek).
+  Membuat video PMV perpisahan kelas 39,9 detik (768x576, 60fps, 2396 frame) bergaya "UI montage"
+  (Instagram Story, Finder, Google Maps, Pinterest, photobooth, credits) dengan Remotion, penuh motion dan
+  kinetic typography yang sinkron beat lagu "Ramai Sepi Bersama" - Hindia. Gunakan saat user memanggil
+  /ramai-sepi-bersama-pmv dengan instagram, namakelas, dan tahun, beserta folder foto kelas (opsional: klip video pendek).
 ---
 
 # Ramai Sepi Bersama — PMV Skill (Antigravity / Remotion)
 
-Menghasilkan `out/Ramai_Sepi_Bersama_PMV.mp4`: 768x576, 30fps, 39,93 detik (1198 frame), audio `ramai-sepi-bersama.mp3`
-sudah dibundel di `assets/` dan cocok dengan timing template ini.
+Menghasilkan `out/Ramai_Sepi_Bersama_PMV.mp4`: 768x576, **60fps**, 39,93 detik (2396 frame), audio `ramai-sepi-bersama.mp3`
+sudah dibundel di `assets/` dan cocok dengan timing template ini. Semua animasi berbasis waktu (detik), jadi gerakannya
+halus di 60fps; ubah `FPS` di `template/src/lib/t.ts` untuk render 30fps (`DURATION` ikut otomatis).
 
 ## Cara pakai
 
@@ -36,13 +37,14 @@ Jangan menebak data personal.
   Foto grup horizontal paling cocok untuk slot-slot awal.
 - Buang dulu: screenshot (Story IG, layar monitor), foto yang sudah ditempeli logo/teks, foto miring/terbalik.
   Script otomatis melewati gambar < 400px dan rasio ekstrem, tapi tidak bisa mendeteksi screenshot biasa.
-- Klip (`--clips`) opsional, mp4/mov pendek (diambil maks. 8 detik, dikonversi ke 720p). Dipakai di 3 tempat:
+- Klip (`--clips`) opsional, mp4/mov pendek (diambil maks. 8 detik, dikonversi ke 720p, fps asli dipertahankan maks. 60). Dipakai di 3 tempat:
   scene 11 (dua klip bermusik, 22.0–23.0s), scene 14 (story + lirik, 26.5–31.0s), scene 17 (hitam-putih, 35.0–36.5s).
   Tanpa klip, scene itu memakai foto dengan gerakan zoom.
 
 ## Prosedur
 
 `<SKILL_DIR>` = folder berisi SKILL.md ini. Butuh Node.js 18+, Python 3 + `pip install pillow imageio-ffmpeg numpy`.
+Render 60fps ±2× lebih lama dari 30fps (±0,1–0,3 detik/frame per core). Pakai `--concurrency` Remotion untuk mempercepat.
 
 ### 1. Setup
 
@@ -70,12 +72,13 @@ npx tsc --noEmit
 ```powershell
 New-Item -ItemType Directory -Force -Path out/stills | Out-Null
 foreach ($s in @(0.4, 2.3, 4.0, 6.0, 9.0, 11.5, 13.0, 15.5, 17.6, 20.4, 22.3, 24.2, 28.8, 31.5, 33.5, 35.8, 37.5)) {
-  $f = [int]($s * 30)
+  $f = [int]($s * 60)
   npx remotion still RamaiSepiBersamaPMV "out/stills/s_$f.png" --frame=$f --log=error
 }
 ```
 Periksa: handle IG dan nama kelas tampil benar, tidak ada slot foto kosong/abu-abu, teks tidak terpotong.
-Bandingkan dengan `reference/timeline_*.jpg` (frame video referensi per 0,5 detik).
+Cek juga momen kinetic (mis. 0.45, 3.25, 10.7, 19.7, 21.0, 28.0, 28.6 detik) dan frame transisi (mis. 2.95, 5.04, 10.05).
+Bandingkan dengan `reference/timeline_*.jpg` (frame video referensi per 0,5 detik; layout & timing scene sama, motion di versi ini lebih kaya).
 
 ### 4. Render
 
@@ -91,13 +94,13 @@ Hasil: `out/Ramai_Sepi_Bersama_PMV.mp4`. Untuk menyimpan dengan nama lain, salin
 ```powershell
 python "<SKILL_DIR>/scripts/audit_video.py" "out/Ramai_Sepi_Bersama_PMV.mp4" --out-dir out/audit
 ```
-Pastikan `TOTAL FRAMES: 1198`, glitch di luar pergantian scene = 0, lalu lihat `out/audit/audit_contact_sheet.jpg`.
+Pastikan `@ 60.0fps`, `TOTAL FRAMES: 2396`, glitch di luar pergantian scene = 0, lalu lihat `out/audit/audit_contact_sheet.jpg`.
 
 ## Peta scene (detik)
 
 | # | Waktu | Scene | Kata/teks utama |
 |---|---|---|---|
-| 1 | 0.0–1.0 | Story pembuka + judul | "Ramai sepi bersama" + @instagram |
+| 1 | 0.0–1.0 | Story pembuka + judul (3 kata menghantam bergantian) | "Ramai sepi bersama" + @instagram |
 | 2 | 1.0–2.9 | Kartu foto squircle berputar di layar hitam | — |
 | 3 | 2.9–5.0 | Desktop Finder, folder & file foto | "Malam / Nanti" |
 | 4 | 5.0–8.0 | Panel Peta/Foto + badge | 657, 15, 3, 4 977 |
@@ -116,12 +119,39 @@ Pastikan `TOTAL FRAMES: 1198`, glitch di luar pergantian scene = 0, lalu lihat `
 | 17 | 35.0–36.5 | Klip menari hitam-putih + timecode | — |
 | 18 | 36.5–39.9 | Credits + logo "Hindia" | produced by @instagram, © tahun |
 
-Waktu scene ada di `template/src/Main.tsx` (array `SCENES`). Jika mengubah durasi, ubah juga `SCENE_STARTS` di
-`scripts/audit_video.py` dan `DURATION` di `template/src/lib/t.ts`.
+Waktu scene ada di `template/src/Main.tsx` (array `SCENES`). Jika mengubah durasi, ubah juga `SCENE_STARTS`/`INTENTIONAL` di
+`scripts/audit_video.py` dan angka `39.9334` di `DURATION` (`template/src/lib/t.ts`).
+
+## Sistem motion (v2: 60fps, kinetic, beat-sync)
+
+| Lapisan | Di mana | Isinya |
+|---|---|---|
+| Transisi antar scene | `Main.tsx` → `SceneFX` | zoom, whip kiri/kanan, circle reveal, flash, spin, wipe-up. Scene lama tetap tampil 0,32 dtk di bawah scene baru (dorong/geser), bukan potongan keras. Jenis transisi per scene ada di kolom ke-4 array `SCENES`. |
+| Kamera global | `SceneFX` | dorongan zoom pelan sepanjang scene + denyut skala pada tiap beat lagu. |
+| Film grain | `Grain` di `Main.tsx` | noise tipis berganti tiap 2 frame agar layar UI tidak terasa beku. Hapus `<Grain />` bila tak suka. |
+| Beat lagu | `lib/beats.ts` (dibuat `scripts/analyze_beats.py`) | daftar `[detik, kekuatan]` onset. Pakai `useBeat(detikMulaiScene)` → angka 0..1 yang melonjak di tiap beat lalu meluruh. |
+| Kinetic typography | `lib/kinetic.tsx` → `<KText>` | per-huruf/per-kata: masuk (`rise`, `pop`, `drop`, `flip`, `blur`, `slide`, `spin`, `stamp`, `elastic`, `type`), keluar (`rise`, `scatter`, `zoom`, `fall`, `fade`), plus `float` (melayang), `wobble` (goyang stop-motion), `pulse`+`beat` (denyut ke lagu). |
+| Easing | `lib/t.ts` | `eexp`, `eelastic`, `ebounce`, `eback2` (overshoot kuat), `eq`, `spring`, `noise`, `stepT` (gerak patah-patah). |
+| Angka & tulisan tangan | `countText`, `WriteOn` | angka berputar naik (657 → 4 977, rating 4,5) dan teks "ditulis" kiri→kanan. |
+
+Contoh pakai di scene:
+
+```tsx
+const bt = useBeat(18.5);            // 18.5 = detik mulai scene di lagu
+<KText text="Bersama" mode="elastic" start={2.38} stagger={0.06} dur={0.75}
+       float={0.012} pulse={bt} beat={0.1} />
+```
+
+Aturan praktis: `start + jumlahHuruf × stagger + dur` harus lebih kecil dari `outStart` (atau akhir scene), kalau tidak
+teks sudah keluar sebelum selesai masuk. `out="rise"` hanya cocok dengan `mode="rise"`.
+
+Lagu pengganti (`--media lagu.mp3`): `setup_project.py` otomatis menganalisis beat baru. Timing scene tetap mengikuti
+lagu bawaan, jadi sesuaikan `SCENES` bila lagunya berbeda.
 
 ## Catatan
 
 - Jangan menulis ulang scene dari nol. Perbaikan cukup di `src/scenes/*.tsx` (A: scene 1–5, B: 6/7/15/16, C: 8–10, D: 11–14/17/18).
+- Semua gerakan harus berbasis waktu (`useT()` / `useBeat()`), bukan `useCurrentFrame()` mentah, supaya tetap benar di 30 maupun 60fps.
 - Slot foto dipilih lewat `<Photo k={n}>` (n = nomor slot, dipakai berulang dengan modulo jumlah foto).
 - Font (Inter, Caveat, Yellowtail, Bangers) dimuat dari Google Fonts lewat `@remotion/google-fonts`: butuh internet saat render pertama.
 - Template ini meniru gaya video referensi dengan UI buatan sendiri (bukan salinan aset aslinya). Lagu © Hindia, hanya untuk penggunaan pribadi/non-komersial.

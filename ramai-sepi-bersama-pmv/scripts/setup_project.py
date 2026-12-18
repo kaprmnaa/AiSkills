@@ -77,6 +77,17 @@ def main():
         shutil.copy(SKILL / "assets" / "ramai-sepi-bersama.mp3", song)
     print(f"LAGU -> {song}")
 
+    # ---- beat lagu (sinkron motion). Lagu bawaan sudah punya beats.ts; lagu pengganti dianalisis ulang.
+    if a.media:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from analyze_beats import analyze, write_ts
+            beats = analyze(song)
+            write_ts(beats, dest / "src" / "lib" / "beats.ts")
+            print(f"BEAT -> {len(beats)} onset terdeteksi dari lagu baru")
+        except Exception as e:
+            print(f"PERINGATAN: analisis beat gagal ({e}); motion tetap jalan tetapi tidak sinkron ke lagu baru")
+
     # ---- foto
     names, skipped = [], []
     for f in collect(a.photos):
@@ -111,7 +122,7 @@ def main():
         if not ff:
             print("PERINGATAN: ffmpeg tidak ada, klip dilewati"); break
         n = f"c{len(clips) + 1:02d}.mp4"
-        r = subprocess.run([ff, "-y", "-i", str(f), "-t", "8", "-an", "-vf", "scale=-2:720", "-r", "30", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", str(pub / "clips" / n)], capture_output=True)
+        r = subprocess.run([ff, "-y", "-i", str(f), "-t", "8", "-an", "-vf", "scale=-2:720", "-fpsmax", "60", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", str(pub / "clips" / n)], capture_output=True)
         if r.returncode == 0:
             clips.append(n)
         else:

@@ -1,6 +1,7 @@
 import React from "react";
 import { Img, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { PMV } from "../pmvConfig";
+import { FPS } from "./t";
 
 const n = () => PMV.photos.length;
 export const photoSrc = (k: number): string | null => (n() ? staticFile(`photos/${PMV.photos[((k % n()) + n()) % n()]}`) : null);
@@ -31,7 +32,7 @@ export const Clip: React.FC<{ k: number; fallbackPhoto: number; style?: React.CS
       </div>
     );
   }
-  const z = 1.05 + f * 0.0032;
+  const z = 1.05 + (f / FPS) * 0.096; // time-based: sama di 30/60 fps
   return (
     <div style={{ position: "absolute", overflow: "hidden", background: "#000", ...style }}>
       <div style={{ position: "absolute", inset: 0, filter }}>

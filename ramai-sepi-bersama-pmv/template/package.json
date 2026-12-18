@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render RamaiSepiBersamaPMV out/Ramai_Sepi_Bersama_PMV.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p",
-    "render:hd": "remotion render RamaiSepiBersamaPMV out/Ramai_Sepi_Bersama_PMV_HD.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --scale=1.5"
+    "render": "remotion render RamaiSepiBersamaPMV out/Ramai_Sepi_Bersama_PMV.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --x264-preset=medium",
+    "render:hd": "remotion render RamaiSepiBersamaPMV out/Ramai_Sepi_Bersama_PMV_HD.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --x264-preset=medium --scale=1.5"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.240",
